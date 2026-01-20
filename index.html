@@ -1,0 +1,3431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio AI Operations Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1E5A8E;
+            --primary-light: #2B7BC4;
+            --primary-dark: #14416B;
+            --accent: #E8584D;
+            --accent-light: #FF6B5E;
+            --success: #06D6A0;
+            --warning: #FFB703;
+            --info: #5CB3E0;
+            --bg-dark: #0A1929;
+            --bg-medium: #132F4C;
+            --bg-light: #1E3A5F;
+            --surface: #1A2F47;
+            --surface-elevated: #264159;
+            --text-primary: #E8F1F5;
+            --text-secondary: #9DB4C7;
+            --text-muted: #5A7A92;
+            --border: #2A4A65;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --cardio-blue: #1E5A8E;
+            --cardio-light-blue: #5CB3E0;
+            --cardio-coral: #E8584D;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(6, 214, 160, 0.03) 2px, rgba(6, 214, 160, 0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 180, 216, 0.03) 2px, rgba(0, 180, 216, 0.03) 4px);
+            opacity: 0.5;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Heartbeat animation in corner */
+        .heartbeat-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 40px;
+            z-index: 1000;
+        }
+
+        .heartbeat-line {
+            stroke: var(--cardio-coral);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 200;
+            stroke-dashoffset: 200;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { stroke-dashoffset: 200; }
+            50% { stroke-dashoffset: 0; }
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            background: linear-gradient(135deg, var(--surface) 0%, var(--surface-elevated) 100%);
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            box-shadow: 0 4px 12px rgba(92, 179, 224, 0.3);
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--cardio-blue);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-medium);
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-profile:hover {
+            background: var(--bg-light);
+            border-color: var(--primary-light);
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Navigation */
+        nav {
+            position: relative;
+            background: var(--surface);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            z-index: 99;
+        }
+
+        .nav-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            background: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(10, 77, 104, 0.4);
+        }
+
+        /* Main Content */
+        main {
+            position: relative;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        .content-section {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--surface-elevated) 100%);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+        .card:nth-child(6) { animation-delay: 0.6s; }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-light);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -1px;
+        }
+
+        .metric-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            margin-top: 0.5rem;
+        }
+
+        .metric-change.positive {
+            background: rgba(6, 214, 160, 0.1);
+            color: var(--success);
+        }
+
+        .metric-change.negative {
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--accent);
+        }
+
+        /* Table Section */
+        .section {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--surface-elevated) 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease forwards;
+            animation-delay: 0.7s;
+            opacity: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cardio-blue);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-medium);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead th {
+            background: var(--bg-medium);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        tbody td {
+            padding: 1rem;
+            color: var(--text-primary);
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: rgba(6, 214, 160, 0.15);
+            color: var(--success);
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 183, 3, 0.15);
+            color: var(--warning);
+        }
+
+        .status-badge.setup {
+            background: rgba(0, 180, 216, 0.15);
+            color: var(--info);
+        }
+
+        .status-badge.critical {
+            background: rgba(230, 57, 70, 0.15);
+            color: var(--accent);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-medium);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--info) 100%);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* Health score */
+        .health-score {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .health-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .health-circle.excellent {
+            background: rgba(6, 214, 160, 0.2);
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+
+        .health-circle.good {
+            background: rgba(0, 180, 216, 0.2);
+            color: var(--info);
+            border: 2px solid var(--info);
+        }
+
+        .health-circle.warning {
+            background: rgba(255, 183, 3, 0.2);
+            color: var(--warning);
+            border: 2px solid var(--warning);
+        }
+
+        .health-circle.critical {
+            background: rgba(230, 57, 70, 0.2);
+            color: var(--accent);
+            border: 2px solid var(--accent);
+        }
+
+        /* Chart placeholder */
+        .chart-container {
+            margin-top: 1.5rem;
+            padding: 2rem;
+            background: var(--bg-medium);
+            border-radius: 12px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 1.5rem;
+            height: 200px;
+            padding: 1rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--primary-light) 0%, var(--primary) 100%);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            min-width: 40px;
+            transition: all 0.5s ease;
+        }
+
+        .chart-bar:hover {
+            background: linear-gradient(180deg, var(--info) 0%, var(--primary-light) 100%);
+            transform: scaleY(1.05);
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .chart-value {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Action buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(10, 77, 104, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(10, 77, 104, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-medium);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-light);
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-content {
+                flex-wrap: wrap;
+            }
+
+            main {
+                padding: 1rem;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+        }
+
+        /* Loading animation */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Quick stats mini cards */
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .mini-stat {
+            padding: 1rem;
+            background: var(--bg-medium);
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .mini-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .mini-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--surface-elevated) 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cardio-blue);
+        }
+
+        .close-btn {
+            background: var(--bg-medium);
+            border: 1px solid var(--border);
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .close-btn:hover {
+            background: var(--cardio-coral);
+            color: white;
+            border-color: var(--cardio-coral);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-medium);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px rgba(10, 77, 104, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            background: var(--bg-medium);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-label:hover {
+            background: var(--bg-light);
+            border-color: var(--primary);
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .team-card {
+            background: var(--bg-medium);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .team-card:hover {
+            background: var(--bg-light);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .team-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin: 0 auto 1rem;
+            border: 3px solid var(--border);
+        }
+
+        .team-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .team-role {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-department {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .analytics-metric {
+            background: var(--bg-medium);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 3px solid var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .analytics-metric-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .analytics-metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .analytics-metric-change {
+            font-size: 0.85rem;
+            color: var(--success);
+        }
+
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+
+        .settings-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-medium);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border);
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .report-preview {
+            background: var(--bg-medium);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            border: 1px dashed var(--border);
+        }
+
+        .calendly-container {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .calendly-link {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(10, 77, 104, 0.3);
+        }
+
+        .calendly-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(10, 77, 104, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Heartbeat indicator -->
+    <div class="heartbeat-indicator">
+        <svg viewBox="0 0 60 40">
+            <path class="heartbeat-line" d="M0,20 L15,20 L20,5 L25,35 L30,20 L60,20" />
+        </svg>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">
+                    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCADIAMgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlbaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=" alt="Cardio AI Logo">
+                </div>
+                <div>
+                    <h1>Cardio AI Operations</h1>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">COO Command Center</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="user-profile">
+                    <div class="user-avatar">JD</div>
+                    <div>
+                        <div style="font-size: 0.9rem; font-weight: 600;">John Doe</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Chief Operating Officer</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-content">
+            <button class="nav-tab active" onclick="showSection('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="showSection('beta-sites')">Beta Sites</button>
+            <button class="nav-tab" onclick="showSection('customers')">Customers</button>
+            <button class="nav-tab" onclick="showSection('team')">Team</button>
+            <button class="nav-tab" onclick="showSection('financials')">Financials</button>
+            <button class="nav-tab" onclick="showSection('support')">Support</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="content-section">
+            <div class="dashboard-grid">
+                <!-- KPI Cards -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Beta Sites</div>
+                        <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">
+                            🏥
+                        </div>
+                    </div>
+                    <div class="metric-value">8/10</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Active Deployments</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 80%;"></div>
+                    </div>
+                    <div class="metric-change positive">↑ 2 sites this quarter</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Diagnostic Accuracy</div>
+                        <div class="card-icon" style="background: rgba(0, 180, 216, 0.15); color: var(--info);">
+                            🎯
+                        </div>
+                    </div>
+                    <div class="metric-value">94.2%</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Avg. across all agents</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 94.2%; background: linear-gradient(90deg, var(--info) 0%, var(--success) 100%);"></div>
+                    </div>
+                    <div class="metric-change positive">↑ 2.1% vs last month</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">User Adoption</div>
+                        <div class="card-icon" style="background: rgba(255, 183, 3, 0.15); color: var(--warning);">
+                            👥
+                        </div>
+                    </div>
+                    <div class="metric-value">347</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Active clinicians</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 72%; background: linear-gradient(90deg, var(--warning) 0%, var(--success) 100%);"></div>
+                    </div>
+                    <div class="metric-change positive">↑ 23% this month</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Avg. Customer Health</div>
+                        <div class="card-icon" style="background: rgba(10, 77, 104, 0.15); color: var(--primary-light);">
+                            💚
+                        </div>
+                    </div>
+                    <div class="metric-value">87</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Health Score (0-100)</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 87%;"></div>
+                    </div>
+                    <div class="metric-change positive">↑ 5 points this week</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Support Tickets</div>
+                        <div class="card-icon" style="background: rgba(230, 57, 70, 0.15); color: var(--accent);">
+                            🎫
+                        </div>
+                    </div>
+                    <div class="metric-value">12</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Open tickets (3 critical)</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 25%; background: linear-gradient(90deg, var(--accent) 0%, var(--warning) 100%);"></div>
+                    </div>
+                    <div class="metric-change negative">↓ 8 from last week</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Team Size</div>
+                        <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">
+                            🚀
+                        </div>
+                    </div>
+                    <div class="metric-value">23</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Full-time employees</div>
+                    <div class="mini-stats" style="margin-top: 1rem;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            Operations: <span style="color: var(--text-primary); font-weight: 600;">8</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            Customer Success: <span style="color: var(--text-primary); font-weight: 600;">6</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            Support: <span style="color: var(--text-primary); font-weight: 600;">5</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            Implementation: <span style="color: var(--text-primary); font-weight: 600;">4</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beta Sites Performance Chart -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Beta Sites Rollout Progress (Q2-Q4 2026)</h2>
+                    <button class="btn btn-secondary" onclick="showBetaSitesDetails()">View Details</button>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-bars">
+                        <div class="chart-bar" style="height: 65%;">
+                            <div class="chart-value">3</div>
+                            <div class="chart-label">Q2</div>
+                        </div>
+                        <div class="chart-bar" style="height: 85%;">
+                            <div class="chart-value">5</div>
+                            <div class="chart-label">Q3</div>
+                        </div>
+                        <div class="chart-bar" style="height: 40%; background: linear-gradient(180deg, var(--text-muted) 0%, var(--border) 100%); opacity: 0.5;">
+                            <div class="chart-value" style="color: var(--text-muted);">2</div>
+                            <div class="chart-label">Q4 (Planned)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">Avg. Implementation Time</div>
+                        <div class="mini-stat-value">47 days</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--success);">
+                        <div class="mini-stat-label">Success Rate</div>
+                        <div class="mini-stat-value">100%</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--info);">
+                        <div class="mini-stat-label">Avg. Time to First Value</div>
+                        <div class="mini-stat-value">12 days</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--warning);">
+                        <div class="mini-stat-label">EHR Integration Types</div>
+                        <div class="mini-stat-value">5 Systems</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beta Sites Table -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Active Beta Sites</h2>
+                    <div class="filter-group">
+                        <button class="filter-btn active">All Sites</button>
+                        <button class="filter-btn">Active</button>
+                        <button class="filter-btn">Setup</button>
+                        <button class="filter-btn">Pending</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Hospital Name</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Health Score</th>
+                                <th>Go-Live Date</th>
+                                <th>Active Users</th>
+                                <th>Cases Processed</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Cleveland Clinic</strong></td>
+                                <td>Cleveland, OH</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle excellent">92</div>
+                                    </div>
+                                </td>
+                                <td>Mar 15, 2026</td>
+                                <td>67</td>
+                                <td>1,247</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 92%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>UCSF Medical Center</strong></td>
+                                <td>San Francisco, CA</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle excellent">89</div>
+                                    </div>
+                                </td>
+                                <td>Apr 2, 2026</td>
+                                <td>54</td>
+                                <td>982</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 89%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mayo Clinic</strong></td>
+                                <td>Rochester, MN</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">85</div>
+                                    </div>
+                                </td>
+                                <td>Apr 20, 2026</td>
+                                <td>71</td>
+                                <td>1,456</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 85%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Johns Hopkins</strong></td>
+                                <td>Baltimore, MD</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Setup</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">78</div>
+                                    </div>
+                                </td>
+                                <td>May 5, 2026</td>
+                                <td>42</td>
+                                <td>634</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 78%; background: linear-gradient(90deg, var(--info) 0%, var(--primary) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mass General Hospital</strong></td>
+                                <td>Boston, MA</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle excellent">91</div>
+                                    </div>
+                                </td>
+                                <td>May 18, 2026</td>
+                                <td>58</td>
+                                <td>1,089</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 91%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Stanford Health Care</strong></td>
+                                <td>Palo Alto, CA</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">83</div>
+                                    </div>
+                                </td>
+                                <td>Jun 3, 2026</td>
+                                <td>49</td>
+                                <td>823</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 83%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cedars-Sinai</strong></td>
+                                <td>Los Angeles, CA</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Setup</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle warning">72</div>
+                                    </div>
+                                </td>
+                                <td>Jun 15, 2026</td>
+                                <td>31</td>
+                                <td>412</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 72%; background: linear-gradient(90deg, var(--warning) 0%, var(--info) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>NYU Langone</strong></td>
+                                <td>New York, NY</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">86</div>
+                                    </div>
+                                </td>
+                                <td>Jul 1, 2026</td>
+                                <td>55</td>
+                                <td>967</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 86%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mount Sinai</strong></td>
+                                <td>New York, NY</td>
+                                <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle warning">65</div>
+                                    </div>
+                                </td>
+                                <td>Jul 22, 2026</td>
+                                <td>18</td>
+                                <td>189</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 65%; background: linear-gradient(90deg, var(--warning) 0%, var(--primary) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Houston Methodist</strong></td>
+                                <td>Houston, TX</td>
+                                <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle warning">58</div>
+                                    </div>
+                                </td>
+                                <td>Aug 5, 2026</td>
+                                <td>12</td>
+                                <td>67</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 58%; background: linear-gradient(90deg, var(--accent) 0%, var(--warning) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Quick Actions</h2>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <button class="btn btn-primary" onclick="openModal('reportModal')">📊 Generate Report</button>
+                    <button class="btn btn-primary" onclick="openModal('betaSiteModal')">🏥 Add Beta Site</button>
+                    <button class="btn btn-primary" onclick="openModal('teamModal')">👥 View Team</button>
+                    <button class="btn btn-secondary" onclick="openModal('scheduleModal')">📞 Schedule Review</button>
+                    <button class="btn btn-secondary" onclick="openModal('analyticsModal')">📈 View Analytics</button>
+                    <button class="btn btn-secondary" onclick="openModal('settingsModal')">⚙️ Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Beta Sites Section -->
+        <div id="beta-sites-section" class="content-section" style="display: none;">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Beta Sites Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('betaSiteModal')">🏥 Add Beta Site</button>
+                </div>
+                
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">Total Beta Sites</div>
+                        <div class="mini-stat-value">10</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--success);">
+                        <div class="mini-stat-label">Active Sites</div>
+                        <div class="mini-stat-value">6</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--info);">
+                        <div class="mini-stat-label">In Setup</div>
+                        <div class="mini-stat-value">2</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--warning);">
+                        <div class="mini-stat-label">Pending</div>
+                        <div class="mini-stat-value">2</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beta Sites Table (same as dashboard) -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">All Beta Sites</h2>
+                    <div class="filter-group">
+                        <button class="filter-btn active">All Sites</button>
+                        <button class="filter-btn">Active</button>
+                        <button class="filter-btn">Setup</button>
+                        <button class="filter-btn">Pending</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Hospital Name</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Health Score</th>
+                                <th>Go-Live Date</th>
+                                <th>Active Users</th>
+                                <th>Cases Processed</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Cleveland Clinic</strong></td>
+                                <td>Cleveland, OH</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle excellent">92</div>
+                                    </div>
+                                </td>
+                                <td>Mar 15, 2026</td>
+                                <td>67</td>
+                                <td>1,247</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 92%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>UCSF Medical Center</strong></td>
+                                <td>San Francisco, CA</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle excellent">89</div>
+                                    </div>
+                                </td>
+                                <td>Apr 2, 2026</td>
+                                <td>54</td>
+                                <td>982</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 89%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mayo Clinic</strong></td>
+                                <td>Rochester, MN</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">85</div>
+                                    </div>
+                                </td>
+                                <td>Apr 20, 2026</td>
+                                <td>71</td>
+                                <td>1,456</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 85%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Johns Hopkins</strong></td>
+                                <td>Baltimore, MD</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Setup</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">78</div>
+                                    </div>
+                                </td>
+                                <td>May 5, 2026</td>
+                                <td>42</td>
+                                <td>634</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 78%; background: linear-gradient(90deg, var(--info) 0%, var(--primary) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mass General Hospital</strong></td>
+                                <td>Boston, MA</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle excellent">91</div>
+                                    </div>
+                                </td>
+                                <td>May 18, 2026</td>
+                                <td>58</td>
+                                <td>1,089</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 91%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Stanford Health Care</strong></td>
+                                <td>Palo Alto, CA</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">83</div>
+                                    </div>
+                                </td>
+                                <td>Jun 3, 2026</td>
+                                <td>49</td>
+                                <td>823</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 83%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cedars-Sinai</strong></td>
+                                <td>Los Angeles, CA</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Setup</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle warning">72</div>
+                                    </div>
+                                </td>
+                                <td>Jun 15, 2026</td>
+                                <td>31</td>
+                                <td>412</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 72%; background: linear-gradient(90deg, var(--warning) 0%, var(--info) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>NYU Langone</strong></td>
+                                <td>New York, NY</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle good">86</div>
+                                    </div>
+                                </td>
+                                <td>Jul 1, 2026</td>
+                                <td>55</td>
+                                <td>967</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 86%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mount Sinai</strong></td>
+                                <td>New York, NY</td>
+                                <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle warning">65</div>
+                                    </div>
+                                </td>
+                                <td>Jul 22, 2026</td>
+                                <td>18</td>
+                                <td>189</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 65%; background: linear-gradient(90deg, var(--warning) 0%, var(--primary) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Houston Methodist</strong></td>
+                                <td>Houston, TX</td>
+                                <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                                <td>
+                                    <div class="health-score">
+                                        <div class="health-circle warning">58</div>
+                                    </div>
+                                </td>
+                                <td>Aug 5, 2026</td>
+                                <td>12</td>
+                                <td>67</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 58%; background: linear-gradient(90deg, var(--accent) 0%, var(--warning) 100%);"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Section -->
+        <div id="customers-section" class="content-section" style="display: none;">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Customer Success Dashboard</h2>
+                    <button class="btn btn-primary" onclick="openCustomerReportModal()">📊 Generate Customer Report</button>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Total Customers</div>
+                            <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">👥</div>
+                        </div>
+                        <div class="metric-value">8</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Active beta partners</div>
+                        <div class="metric-change positive">↑ 2 this quarter</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Avg Health Score</div>
+                            <div class="card-icon" style="background: rgba(0, 180, 216, 0.15); color: var(--info);">💚</div>
+                        </div>
+                        <div class="metric-value">87</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Out of 100</div>
+                        <div class="metric-change positive">↑ 5 points this week</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">NPS Score</div>
+                            <div class="card-icon" style="background: rgba(10, 77, 104, 0.15); color: var(--primary-light);">⭐</div>
+                        </div>
+                        <div class="metric-value">+68</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Net Promoter Score</div>
+                        <div class="metric-change positive">↑ 12 points vs Q2</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Retention Rate</div>
+                            <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">🔄</div>
+                        </div>
+                        <div class="metric-value">100%</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Beta program retention</div>
+                        <div class="metric-change positive">↑ Target achieved</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Customer Health Overview</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Health Score</th>
+                                <th>User Adoption</th>
+                                <th>Cases/Month</th>
+                                <th>Last Check-in</th>
+                                <th>CSM Assigned</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Cleveland Clinic</strong></td>
+                                <td><div class="health-circle excellent">92</div></td>
+                                <td>87%</td>
+                                <td>415</td>
+                                <td>2 days ago</td>
+                                <td>Robert Taylor</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Excellent</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>UCSF Medical Center</strong></td>
+                                <td><div class="health-circle excellent">89</div></td>
+                                <td>82%</td>
+                                <td>327</td>
+                                <td>1 day ago</td>
+                                <td>Robert Taylor</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Excellent</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mayo Clinic</strong></td>
+                                <td><div class="health-circle good">85</div></td>
+                                <td>91%</td>
+                                <td>485</td>
+                                <td>3 days ago</td>
+                                <td>Michael Johnson</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Good</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mass General Hospital</strong></td>
+                                <td><div class="health-circle excellent">91</div></td>
+                                <td>78%</td>
+                                <td>363</td>
+                                <td>1 day ago</td>
+                                <td>Michael Johnson</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Excellent</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Stanford Health Care</strong></td>
+                                <td><div class="health-circle good">83</div></td>
+                                <td>74%</td>
+                                <td>274</td>
+                                <td>5 days ago</td>
+                                <td>Robert Taylor</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Good</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>NYU Langone</strong></td>
+                                <td><div class="health-circle good">86</div></td>
+                                <td>85%</td>
+                                <td>322</td>
+                                <td>2 days ago</td>
+                                <td>Michael Johnson</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Good</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Johns Hopkins</strong></td>
+                                <td><div class="health-circle good">78</div></td>
+                                <td>68%</td>
+                                <td>211</td>
+                                <td>1 week ago</td>
+                                <td>Robert Taylor</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Ramping</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cedars-Sinai</strong></td>
+                                <td><div class="health-circle warning">72</div></td>
+                                <td>59%</td>
+                                <td>137</td>
+                                <td>4 days ago</td>
+                                <td>Michael Johnson</td>
+                                <td><span class="status-badge warning"><span class="status-indicator"></span> Needs Attention</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div id="team-section" class="content-section" style="display: none;">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Team Management</h2>
+                    <button class="btn btn-primary" onclick="openModal('addTeamMemberModal')">➕ Add Team Member</button>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Team Size</div>
+                            <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">👥</div>
+                        </div>
+                        <div class="metric-value">23</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Full-time employees</div>
+                        <div class="metric-change positive">↑ 5 new hires Q3</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Open Positions</div>
+                            <div class="card-icon" style="background: rgba(0, 180, 216, 0.15); color: var(--info);">📋</div>
+                        </div>
+                        <div class="metric-value">7</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Active job postings</div>
+                        <div class="metric-change positive">↑ 3 new openings</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Avg Tenure</div>
+                            <div class="card-icon" style="background: rgba(10, 77, 104, 0.15); color: var(--primary-light);">⏱️</div>
+                        </div>
+                        <div class="metric-value">2.1</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Years average</div>
+                        <div class="metric-change positive">↑ Strong retention</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Department Count</div>
+                            <div class="card-icon" style="background: rgba(255, 183, 3, 0.15); color: var(--warning);">🏢</div>
+                        </div>
+                        <div class="metric-value">4</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Operational departments</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Ops • CS • Support • Impl</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Team Directory</h2>
+                </div>
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="team-avatar">JD</div>
+                        <div class="team-name">John Doe</div>
+                        <div class="team-role">Chief Operating Officer</div>
+                        <div class="team-department">Executive</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--success) 0%, var(--info) 100%);">SM</div>
+                        <div class="team-name">Sarah Miller</div>
+                        <div class="team-role">VP of Operations</div>
+                        <div class="team-department">Operations</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--info) 0%, var(--primary) 100%);">MJ</div>
+                        <div class="team-name">Michael Johnson</div>
+                        <div class="team-role">Director of Customer Success</div>
+                        <div class="team-department">Customer Success</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--warning) 0%, var(--accent) 100%);">EB</div>
+                        <div class="team-name">Emily Brown</div>
+                        <div class="team-role">Implementation Manager</div>
+                        <div class="team-department">Implementation</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);">DW</div>
+                        <div class="team-name">David Wilson</div>
+                        <div class="team-role">Support Team Lead</div>
+                        <div class="team-department">Support</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--primary-light) 0%, var(--success) 100%);">JL</div>
+                        <div class="team-name">Jessica Lee</div>
+                        <div class="team-role">Operations Analyst</div>
+                        <div class="team-department">Operations</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--info) 0%, var(--warning) 100%);">RT</div>
+                        <div class="team-name">Robert Taylor</div>
+                        <div class="team-role">Customer Success Manager</div>
+                        <div class="team-department">Customer Success</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--success) 0%, var(--primary) 100%);">AM</div>
+                        <div class="team-name">Amanda Martinez</div>
+                        <div class="team-role">Implementation Specialist</div>
+                        <div class="team-department">Implementation</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);">KC</div>
+                        <div class="team-name">Kevin Chen</div>
+                        <div class="team-role">Operations Coordinator</div>
+                        <div class="team-department">Operations</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--warning) 0%, var(--success) 100%);">LG</div>
+                        <div class="team-name">Laura Garcia</div>
+                        <div class="team-role">Support Specialist</div>
+                        <div class="team-department">Support</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--accent) 0%, var(--info) 100%);">TN</div>
+                        <div class="team-name">Thomas Nguyen</div>
+                        <div class="team-role">Customer Success Associate</div>
+                        <div class="team-department">Customer Success</div>
+                    </div>
+                    <div class="team-card">
+                        <div class="team-avatar" style="background: linear-gradient(135deg, var(--info) 0%, var(--success) 100%);">RP</div>
+                        <div class="team-name">Rachel Patel</div>
+                        <div class="team-role">Implementation Coordinator</div>
+                        <div class="team-department">Implementation</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Open Positions</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Department</th>
+                                <th>Level</th>
+                                <th>Status</th>
+                                <th>Applications</th>
+                                <th>Posted Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Senior Customer Success Manager</strong></td>
+                                <td>Customer Success</td>
+                                <td>Senior</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>23</td>
+                                <td>Oct 1, 2026</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Implementation Engineer</strong></td>
+                                <td>Implementation</td>
+                                <td>Mid-level</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>17</td>
+                                <td>Oct 5, 2026</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Operations Manager</strong></td>
+                                <td>Operations</td>
+                                <td>Senior</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>31</td>
+                                <td>Sep 28, 2026</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Support Specialist</strong></td>
+                                <td>Support</td>
+                                <td>Entry</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Active</span></td>
+                                <td>42</td>
+                                <td>Oct 8, 2026</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Customer Success Analyst</strong></td>
+                                <td>Customer Success</td>
+                                <td>Mid-level</td>
+                                <td><span class="status-badge pending"><span class="status-indicator"></span> In Review</span></td>
+                                <td>19</td>
+                                <td>Sep 22, 2026</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financials Section -->
+        <div id="financials-section" class="content-section" style="display: none;">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Financial Overview</h2>
+                    <button class="btn btn-primary" onclick="openModal('reportModal')">📊 Generate Financial Report</button>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Operational Budget</div>
+                            <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">💰</div>
+                        </div>
+                        <div class="metric-value">$2.4M</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Annual budget 2026</div>
+                        <div class="metric-change positive">↑ 78% utilized</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">CAC</div>
+                            <div class="card-icon" style="background: rgba(0, 180, 216, 0.15); color: var(--info);">📊</div>
+                        </div>
+                        <div class="metric-value">$47K</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Customer Acquisition Cost</div>
+                        <div class="metric-change positive">↓ 12% vs Q2</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">LTV</div>
+                            <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">💎</div>
+                        </div>
+                        <div class="metric-value">$312K</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Lifetime Value</div>
+                        <div class="metric-change positive">↑ 18% vs Q2</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Gross Margin</div>
+                            <div class="card-icon" style="background: rgba(10, 77, 104, 0.15); color: var(--primary-light);">📈</div>
+                        </div>
+                        <div class="metric-value">78.5%</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Gross profit margin</div>
+                        <div class="metric-change positive">↑ 3.2% vs Q2</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Payroll</div>
+                            <div class="card-icon" style="background: rgba(255, 183, 3, 0.15); color: var(--warning);">👥</div>
+                        </div>
+                        <div class="metric-value">$195K</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Monthly payroll</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">23 employees</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Tech Stack Costs</div>
+                            <div class="card-icon" style="background: rgba(230, 57, 70, 0.15); color: var(--accent);">⚙️</div>
+                        </div>
+                        <div class="metric-value">$38K</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Monthly SaaS expenses</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">CRM, CS tools, analytics</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Budget Allocation by Department</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Annual Budget</th>
+                                <th>Spent (YTD)</th>
+                                <th>Remaining</th>
+                                <th>% Utilized</th>
+                                <th>Headcount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Operations</strong></td>
+                                <td>$720,000</td>
+                                <td>$562,400</td>
+                                <td>$157,600</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 78%;"></div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; margin-top: 0.25rem;">78%</div>
+                                </td>
+                                <td>8</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Customer Success</strong></td>
+                                <td>$540,000</td>
+                                <td>$419,400</td>
+                                <td>$120,600</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 78%; background: linear-gradient(90deg, var(--success) 0%, var(--info) 100%);"></div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; margin-top: 0.25rem;">78%</div>
+                                </td>
+                                <td>6</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Support</strong></td>
+                                <td>$450,000</td>
+                                <td>$346,500</td>
+                                <td>$103,500</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 77%; background: linear-gradient(90deg, var(--info) 0%, var(--warning) 100%);"></div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; margin-top: 0.25rem;">77%</div>
+                                </td>
+                                <td>5</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Implementation</strong></td>
+                                <td>$390,000</td>
+                                <td>$308,100</td>
+                                <td>$81,900</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 79%; background: linear-gradient(90deg, var(--warning) 0%, var(--success) 100%);"></div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; margin-top: 0.25rem;">79%</div>
+                                </td>
+                                <td>4</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Technology & Tools</strong></td>
+                                <td>$300,000</td>
+                                <td>$228,000</td>
+                                <td>$72,000</td>
+                                <td>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 76%; background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);"></div>
+                                    </div>
+                                    <div style="font-size: 0.85rem; margin-top: 0.25rem;">76%</div>
+                                </td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Key Financial Metrics</h2>
+                </div>
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">LTV:CAC Ratio</div>
+                        <div class="mini-stat-value">6.6x</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--success);">
+                        <div class="mini-stat-label">Payback Period</div>
+                        <div class="mini-stat-value">7.2 mo</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--info);">
+                        <div class="mini-stat-label">Net Revenue Retention</div>
+                        <div class="mini-stat-value">127%</div>
+                    </div>
+                    <div class="mini-stat" style="border-left-color: var(--warning);">
+                        <div class="mini-stat-label">Burn Rate</div>
+                        <div class="mini-stat-value">$245K/mo</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Section -->
+        <div id="support-section" class="content-section" style="display: none;">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Support Operations</h2>
+                    <button class="btn btn-primary" onclick="openModal('supportTicketsModal')">🎫 View All Tickets</button>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Open Tickets</div>
+                            <div class="card-icon" style="background: rgba(230, 57, 70, 0.15); color: var(--accent);">🎫</div>
+                        </div>
+                        <div class="metric-value">12</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">3 critical, 9 medium</div>
+                        <div class="metric-change negative">↓ 8 from last week</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Avg Response Time</div>
+                            <div class="card-icon" style="background: rgba(0, 180, 216, 0.15); color: var(--info);">⏱️</div>
+                        </div>
+                        <div class="metric-value">2.3h</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">First response time</div>
+                        <div class="metric-change positive">↓ 23% improvement</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Resolution Rate</div>
+                            <div class="card-icon" style="background: rgba(6, 214, 160, 0.15); color: var(--success);">✓</div>
+                        </div>
+                        <div class="metric-value">94%</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">First contact resolution</div>
+                        <div class="metric-change positive">↑ 7% vs last month</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">CSAT Score</div>
+                            <div class="card-icon" style="background: rgba(255, 183, 3, 0.15); color: var(--warning);">⭐</div>
+                        </div>
+                        <div class="metric-value">4.7/5</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Customer satisfaction</div>
+                        <div class="metric-change positive">↑ 0.3 points</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Active Support Tickets</h2>
+                    <div class="filter-group">
+                        <button class="filter-btn active">All</button>
+                        <button class="filter-btn">Critical</button>
+                        <button class="filter-btn">High</button>
+                        <button class="filter-btn">Medium</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Customer</th>
+                                <th>Issue</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Assigned To</th>
+                                <th>Created</th>
+                                <th>SLA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>#2847</strong></td>
+                                <td>Cleveland Clinic</td>
+                                <td>EHR Integration timeout errors</td>
+                                <td><span class="status-badge critical"><span class="status-indicator"></span> Critical</span></td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                                <td>David Wilson</td>
+                                <td>2 hours ago</td>
+                                <td style="color: var(--success);">On Track</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#2846</strong></td>
+                                <td>UCSF Medical Center</td>
+                                <td>Report generation slow performance</td>
+                                <td><span class="status-badge warning"><span class="status-indicator"></span> High</span></td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                                <td>Laura Garcia</td>
+                                <td>5 hours ago</td>
+                                <td style="color: var(--success);">On Track</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#2845</strong></td>
+                                <td>Mayo Clinic</td>
+                                <td>User training request</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Medium</span></td>
+                                <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                                <td>Emily Brown</td>
+                                <td>1 day ago</td>
+                                <td style="color: var(--success);">On Track</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#2844</strong></td>
+                                <td>Johns Hopkins</td>
+                                <td>API authentication issues</td>
+                                <td><span class="status-badge critical"><span class="status-indicator"></span> Critical</span></td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                                <td>David Wilson</td>
+                                <td>3 hours ago</td>
+                                <td style="color: var(--warning);">At Risk</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#2843</strong></td>
+                                <td>Mass General</td>
+                                <td>Dashboard customization request</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Medium</span></td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                                <td>Laura Garcia</td>
+                                <td>1 day ago</td>
+                                <td style="color: var(--success);">On Track</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#2842</strong></td>
+                                <td>Cedars-Sinai</td>
+                                <td>DICOM imaging not loading</td>
+                                <td><span class="status-badge critical"><span class="status-indicator"></span> Critical</span></td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                                <td>David Wilson</td>
+                                <td>6 hours ago</td>
+                                <td style="color: var(--success);">On Track</td>
+                            </tr>
+                            <tr>
+                                <td><strong>#2841</strong></td>
+                                <td>Stanford Health</td>
+                                <td>Feature request: Bulk export</td>
+                                <td><span class="status-badge setup"><span class="status-indicator"></span> Medium</span></td>
+                                <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                                <td>Unassigned</td>
+                                <td>2 days ago</td>
+                                <td style="color: var(--success);">On Track</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Support Team Performance</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Team Member</th>
+                                <th>Tickets Resolved (Week)</th>
+                                <th>Avg Response Time</th>
+                                <th>CSAT Score</th>
+                                <th>Active Tickets</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>David Wilson</strong></td>
+                                <td>23</td>
+                                <td>1.8 hours</td>
+                                <td>4.9/5</td>
+                                <td>5</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Available</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Laura Garcia</strong></td>
+                                <td>19</td>
+                                <td>2.1 hours</td>
+                                <td>4.7/5</td>
+                                <td>3</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Available</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mark Stevens</strong></td>
+                                <td>17</td>
+                                <td>2.4 hours</td>
+                                <td>4.6/5</td>
+                                <td>2</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Available</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Nina Rodriguez</strong></td>
+                                <td>21</td>
+                                <td>1.9 hours</td>
+                                <td>4.8/5</td>
+                                <td>4</td>
+                                <td><span class="status-badge active"><span class="status-indicator"></span> Available</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Chris Anderson</strong></td>
+                                <td>15</td>
+                                <td>2.6 hours</td>
+                                <td>4.5/5</td>
+                                <td>1</td>
+                                <td><span class="status-badge warning"><span class="status-indicator"></span> On Break</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Generate Report Modal -->
+    <div id="reportModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'reportModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">📊 Generate Report</h3>
+                <button class="close-btn" onclick="closeModal('reportModal')">✕</button>
+            </div>
+            <form onsubmit="generateReport(event)">
+                <div class="form-group">
+                    <label class="form-label">Report Type</label>
+                    <select class="form-select" id="reportType" required>
+                        <option value="">Select report type...</option>
+                        <option value="beta-performance">Beta Site Performance</option>
+                        <option value="customer-health">Customer Health Dashboard</option>
+                        <option value="operational-metrics">Operational Metrics</option>
+                        <option value="financial-summary">Financial Summary</option>
+                        <option value="team-productivity">Team Productivity</option>
+                        <option value="support-analytics">Support Analytics</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Date Range</label>
+                    <div class="form-row">
+                        <input type="date" class="form-input" id="reportStartDate" required>
+                        <input type="date" class="form-input" id="reportEndDate" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Include Sections</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> Executive Summary
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> Key Metrics
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> Detailed Analysis
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Recommendations
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Appendix
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Export Format</label>
+                    <select class="form-select" id="reportFormat" required>
+                        <option value="pdf">PDF Document</option>
+                        <option value="excel">Excel Spreadsheet</option>
+                        <option value="powerpoint">PowerPoint Presentation</option>
+                        <option value="csv">CSV Data Export</option>
+                    </select>
+                </div>
+
+                <div class="report-preview" id="reportPreview" style="display: none;">
+                    <strong>Report Preview:</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Your report will be generated with the selected parameters.</p>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Generate Report</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('reportModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Beta Site Modal -->
+    <div id="betaSiteModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'betaSiteModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">🏥 Add Beta Site</h3>
+                <button class="close-btn" onclick="closeModal('betaSiteModal')">✕</button>
+            </div>
+            <form onsubmit="addBetaSite(event)">
+                <div class="form-group">
+                    <label class="form-label">Hospital Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Cleveland Clinic" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <input type="text" class="form-input" placeholder="e.g., Cleveland" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">State</label>
+                        <input type="text" class="form-input" placeholder="e.g., OH" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">EHR System</label>
+                    <select class="form-select" required>
+                        <option value="">Select EHR system...</option>
+                        <option value="epic">Epic</option>
+                        <option value="cerner">Cerner (Oracle Health)</option>
+                        <option value="meditech">Meditech</option>
+                        <option value="allscripts">Allscripts</option>
+                        <option value="athenahealth">athenahealth</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Hospital Size</label>
+                    <select class="form-select" required>
+                        <option value="">Select size...</option>
+                        <option value="small">Small (<200 beds)</option>
+                        <option value="medium">Medium (200-500 beds)</option>
+                        <option value="large">Large (500+ beds)</option>
+                        <option value="academic">Academic Medical Center</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Expected Go-Live Date</label>
+                    <input type="date" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Champion Physician Name</label>
+                    <input type="text" class="form-input" placeholder="e.g., Dr. Sarah Johnson">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Champion Physician Email</label>
+                    <input type="email" class="form-input" placeholder="e.g., s.johnson@hospital.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">AI Agents to Deploy</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> All 18 Agents
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Cardio AI Platform (7 agents)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> CVD Risk Calculators (5)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> IoMT-RPM
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> PACS/DICOM (6 agents)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Additional Notes</label>
+                    <textarea class="form-textarea" placeholder="Any special requirements or considerations..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Add Beta Site</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('betaSiteModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Team Modal -->
+    <div id="teamModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'teamModal')">
+        <div class="modal" onclick="event.stopPropagation()" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3 class="modal-title">👥 Team Overview</h3>
+                <button class="close-btn" onclick="closeModal('teamModal')">✕</button>
+            </div>
+            
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-avatar">JD</div>
+                    <div class="team-name">John Doe</div>
+                    <div class="team-role">Chief Operating Officer</div>
+                    <div class="team-department">Executive</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success) 0%, var(--info) 100%);">SM</div>
+                    <div class="team-name">Sarah Miller</div>
+                    <div class="team-role">VP of Operations</div>
+                    <div class="team-department">Operations</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--info) 0%, var(--primary) 100%);">MJ</div>
+                    <div class="team-name">Michael Johnson</div>
+                    <div class="team-role">Director of Customer Success</div>
+                    <div class="team-department">Customer Success</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--warning) 0%, var(--accent) 100%);">EB</div>
+                    <div class="team-name">Emily Brown</div>
+                    <div class="team-role">Implementation Manager</div>
+                    <div class="team-department">Implementation</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);">DW</div>
+                    <div class="team-name">David Wilson</div>
+                    <div class="team-role">Support Team Lead</div>
+                    <div class="team-department">Support</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--primary-light) 0%, var(--success) 100%);">JL</div>
+                    <div class="team-name">Jessica Lee</div>
+                    <div class="team-role">Operations Analyst</div>
+                    <div class="team-department">Operations</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--info) 0%, var(--warning) 100%);">RT</div>
+                    <div class="team-name">Robert Taylor</div>
+                    <div class="team-role">Customer Success Manager</div>
+                    <div class="team-department">Customer Success</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar" style="background: linear-gradient(135deg, var(--success) 0%, var(--primary) 100%);">AM</div>
+                    <div class="team-name">Amanda Martinez</div>
+                    <div class="team-role">Implementation Specialist</div>
+                    <div class="team-department">Implementation</div>
+                </div>
+            </div>
+
+            <div class="mini-stats" style="margin-top: 2rem;">
+                <div class="mini-stat">
+                    <div class="mini-stat-label">Total Team Size</div>
+                    <div class="mini-stat-value">23</div>
+                </div>
+                <div class="mini-stat" style="border-left-color: var(--success);">
+                    <div class="mini-stat-label">New Hires (Q3)</div>
+                    <div class="mini-stat-value">5</div>
+                </div>
+                <div class="mini-stat" style="border-left-color: var(--info);">
+                    <div class="mini-stat-label">Open Positions</div>
+                    <div class="mini-stat-value">7</div>
+                </div>
+                <div class="mini-stat" style="border-left-color: var(--warning);">
+                    <div class="mini-stat-label">Avg. Tenure</div>
+                    <div class="mini-stat-value">2.1 yrs</div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="openModal('addTeamMemberModal'); closeModal('teamModal')">Add Team Member</button>
+                <button class="btn btn-secondary" onclick="closeModal('teamModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Review Modal -->
+    <div id="scheduleModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'scheduleModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">📞 Schedule Review</h3>
+                <button class="close-btn" onclick="closeModal('scheduleModal')">✕</button>
+            </div>
+            
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Schedule a review meeting with the executive team to discuss operational strategy, performance metrics, and upcoming initiatives.
+            </p>
+
+            <div class="calendly-container">
+                <a href="https://calendly.com/tonywell-cardioailive/business-executives" 
+                   target="_blank" 
+                   class="calendly-link">
+                    📅 Open Calendly Scheduling
+                </a>
+                <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                    You'll be redirected to Calendly to select an available time slot
+                </p>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-medium); border-radius: 12px;">
+                <strong style="color: var(--text-primary);">Meeting Types Available:</strong>
+                <ul style="margin-top: 1rem; color: var(--text-secondary); line-height: 1.8;">
+                    <li>Weekly Operations Review (30 min)</li>
+                    <li>Monthly Strategic Planning (60 min)</li>
+                    <li>Quarterly Board Preparation (90 min)</li>
+                    <li>Ad-hoc Executive Discussion (30-60 min)</li>
+                </ul>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('scheduleModal')" style="flex: 1;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Modal -->
+    <div id="analyticsModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'analyticsModal')">
+        <div class="modal" onclick="event.stopPropagation()" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title">📈 Analytics Dashboard</h3>
+                <button class="close-btn" onclick="closeModal('analyticsModal')">✕</button>
+            </div>
+
+            <div class="analytics-metric">
+                <div class="analytics-metric-title">Customer Acquisition Cost (CAC)</div>
+                <div class="analytics-metric-value">$47,250</div>
+                <div class="analytics-metric-change">↓ 12% vs last quarter</div>
+            </div>
+
+            <div class="analytics-metric" style="border-left-color: var(--success);">
+                <div class="analytics-metric-title">Lifetime Value (LTV)</div>
+                <div class="analytics-metric-value">$312,000</div>
+                <div class="analytics-metric-change">↑ 18% vs last quarter</div>
+            </div>
+
+            <div class="analytics-metric" style="border-left-color: var(--info);">
+                <div class="analytics-metric-title">LTV:CAC Ratio</div>
+                <div class="analytics-metric-value">6.6x</div>
+                <div class="analytics-metric-change">↑ Target achieved (>3x)</div>
+            </div>
+
+            <div class="analytics-metric" style="border-left-color: var(--warning);">
+                <div class="analytics-metric-title">Net Revenue Retention (NRR)</div>
+                <div class="analytics-metric-value">127%</div>
+                <div class="analytics-metric-change">↑ 8% vs last quarter</div>
+            </div>
+
+            <div class="analytics-metric" style="border-left-color: var(--accent);">
+                <div class="analytics-metric-title">Gross Margin</div>
+                <div class="analytics-metric-value">78.5%</div>
+                <div class="analytics-metric-change">↑ 3.2% vs last quarter</div>
+            </div>
+
+            <div class="analytics-metric" style="border-left-color: var(--primary-light);">
+                <div class="analytics-metric-title">Avg. Implementation Time</div>
+                <div class="analytics-metric-value">47 days</div>
+                <div class="analytics-metric-change">↓ 11 days vs target (58 days)</div>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding: 1.5rem; background: var(--bg-medium); border-radius: 12px;">
+                <strong style="color: var(--text-primary);">Key Insights:</strong>
+                <ul style="margin-top: 1rem; color: var(--text-secondary); line-height: 1.8;">
+                    <li>Customer health scores trending upward across all beta sites</li>
+                    <li>Implementation efficiency improving with standardized playbooks</li>
+                    <li>Support ticket resolution time down 23% this month</li>
+                    <li>Champion physician engagement at 94% (target: 85%)</li>
+                </ul>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="exportFullAnalytics()">Export Full Analytics</button>
+                <button class="btn btn-secondary" onclick="closeModal('analyticsModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'settingsModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">⚙️ Settings</h3>
+                <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Notifications</div>
+                <div class="settings-item">
+                    <div>
+                        <strong style="color: var(--text-primary);">Email Notifications</strong>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Receive updates about beta sites and alerts</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <div>
+                        <strong style="color: var(--text-primary);">Critical Alerts</strong>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Immediate notifications for critical issues</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <div>
+                        <strong style="color: var(--text-primary);">Weekly Reports</strong>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Automated weekly performance summaries</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Dashboard Preferences</div>
+                <div class="settings-item">
+                    <div>
+                        <strong style="color: var(--text-primary);">Auto-refresh Data</strong>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Refresh metrics every 5 minutes</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <div>
+                        <strong style="color: var(--text-primary);">Show Advanced Metrics</strong>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Display technical KPIs and detailed analytics</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Data Export</div>
+                <div class="form-group">
+                    <label class="form-label">Default Export Format</label>
+                    <select class="form-select">
+                        <option value="pdf">PDF Document</option>
+                        <option value="excel" selected>Excel Spreadsheet</option>
+                        <option value="csv">CSV Data</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                <button class="btn btn-secondary" onclick="closeModal('settingsModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Team Member Modal -->
+    <div id="addTeamMemberModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'addTeamMemberModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">➕ Add Team Member</h3>
+                <button class="close-btn" onclick="closeModal('addTeamMemberModal')">✕</button>
+            </div>
+            <form onsubmit="addTeamMember(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" placeholder="e.g., John" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" placeholder="e.g., Smith" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="e.g., john.smith@cardioai.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Job Title</label>
+                    <input type="text" class="form-input" placeholder="e.g., Customer Success Manager" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" required>
+                            <option value="">Select department...</option>
+                            <option value="operations">Operations</option>
+                            <option value="customer-success">Customer Success</option>
+                            <option value="implementation">Implementation</option>
+                            <option value="support">Support</option>
+                            <option value="executive">Executive</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Level</label>
+                        <select class="form-select" required>
+                            <option value="">Select level...</option>
+                            <option value="entry">Entry Level</option>
+                            <option value="mid">Mid-Level</option>
+                            <option value="senior">Senior</option>
+                            <option value="lead">Lead/Manager</option>
+                            <option value="director">Director</option>
+                            <option value="vp">VP</option>
+                            <option value="executive">Executive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Employment Type</label>
+                        <select class="form-select" required>
+                            <option value="full-time">Full-Time</option>
+                            <option value="part-time">Part-Time</option>
+                            <option value="contract">Contract</option>
+                            <option value="intern">Intern</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Reports To</label>
+                    <select class="form-select" required>
+                        <option value="">Select manager...</option>
+                        <option value="john-doe">John Doe - COO</option>
+                        <option value="sarah-miller">Sarah Miller - VP Operations</option>
+                        <option value="michael-johnson">Michael Johnson - Dir. Customer Success</option>
+                        <option value="emily-brown">Emily Brown - Implementation Manager</option>
+                        <option value="david-wilson">David Wilson - Support Team Lead</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-input" placeholder="e.g., Columbus, OH (Remote)">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Additional Notes</label>
+                    <textarea class="form-textarea" placeholder="Any additional information about this team member..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Add Team Member</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addTeamMemberModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customer Report Modal -->
+    <div id="customerReportModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'customerReportModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">📊 Generate Customer Report</h3>
+                <button class="close-btn" onclick="closeModal('customerReportModal')">✕</button>
+            </div>
+            <form onsubmit="generateCustomerReport(event)">
+                <div class="form-group">
+                    <label class="form-label">Report Type</label>
+                    <select class="form-select" id="customerReportType" required>
+                        <option value="">Select report type...</option>
+                        <option value="health-overview">Customer Health Overview</option>
+                        <option value="adoption-metrics">User Adoption Metrics</option>
+                        <option value="nps-analysis">NPS & Satisfaction Analysis</option>
+                        <option value="engagement-trends">Engagement Trends</option>
+                        <option value="churn-risk">Churn Risk Assessment</option>
+                        <option value="success-metrics">Success Metrics Dashboard</option>
+                        <option value="executive-summary">Executive Summary</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Select Customers</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> All Customers
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Cleveland Clinic
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> UCSF Medical Center
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Mayo Clinic
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Johns Hopkins
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Mass General Hospital
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Stanford Health Care
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Cedars-Sinai
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> NYU Langone
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Date Range</label>
+                    <div class="form-row">
+                        <input type="date" class="form-input" id="customerReportStartDate" required>
+                        <input type="date" class="form-input" id="customerReportEndDate" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Include Metrics</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> Health Scores
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> User Adoption
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" checked> Usage Statistics
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Support Tickets
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> Training Completion
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox"> ROI Analysis
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Export Format</label>
+                    <select class="form-select" id="customerReportFormat" required>
+                        <option value="pdf">PDF Document</option>
+                        <option value="excel">Excel Spreadsheet</option>
+                        <option value="powerpoint">PowerPoint Presentation</option>
+                    </select>
+                </div>
+
+                <div class="report-preview" id="customerReportPreview" style="display: none;">
+                    <strong>Report Preview:</strong>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Your customer report will be generated with the selected parameters.</p>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Generate Report</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('customerReportModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Support Tickets Modal -->
+    <div id="supportTicketsModal" class="modal-overlay" onclick="closeModalOnOverlay(event, 'supportTicketsModal')">
+        <div class="modal" onclick="event.stopPropagation()" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3 class="modal-title">🎫 Support Tickets Management</h3>
+                <button class="close-btn" onclick="closeModal('supportTicketsModal')">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Filter Tickets</label>
+                <div class="filter-group">
+                    <button class="filter-btn active" onclick="filterTickets('all')">All</button>
+                    <button class="filter-btn" onclick="filterTickets('critical')">Critical</button>
+                    <button class="filter-btn" onclick="filterTickets('high')">High</button>
+                    <button class="filter-btn" onclick="filterTickets('medium')">Medium</button>
+                    <button class="filter-btn" onclick="filterTickets('resolved')">Resolved</button>
+                </div>
+            </div>
+
+            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Issue</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>#2847</strong></td>
+                            <td>Cleveland Clinic</td>
+                            <td>EHR Integration timeout errors</td>
+                            <td><span class="status-badge critical"><span class="status-indicator"></span> Critical</span></td>
+                            <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                            <td>2 hours ago</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#2846</strong></td>
+                            <td>UCSF Medical Center</td>
+                            <td>Report generation slow performance</td>
+                            <td><span class="status-badge warning"><span class="status-indicator"></span> High</span></td>
+                            <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                            <td>5 hours ago</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#2845</strong></td>
+                            <td>Mayo Clinic</td>
+                            <td>User training request</td>
+                            <td><span class="status-badge setup"><span class="status-indicator"></span> Medium</span></td>
+                            <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                            <td>1 day ago</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#2844</strong></td>
+                            <td>Johns Hopkins</td>
+                            <td>API authentication issues</td>
+                            <td><span class="status-badge critical"><span class="status-indicator"></span> Critical</span></td>
+                            <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                            <td>3 hours ago</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#2843</strong></td>
+                            <td>Mass General</td>
+                            <td>Dashboard customization request</td>
+                            <td><span class="status-badge setup"><span class="status-indicator"></span> Medium</span></td>
+                            <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                            <td>1 day ago</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#2842</strong></td>
+                            <td>Cedars-Sinai</td>
+                            <td>DICOM imaging not loading</td>
+                            <td><span class="status-badge critical"><span class="status-indicator"></span> Critical</span></td>
+                            <td><span class="status-badge active"><span class="status-indicator"></span> In Progress</span></td>
+                            <td>6 hours ago</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#2841</strong></td>
+                            <td>Stanford Health</td>
+                            <td>Feature request: Bulk export</td>
+                            <td><span class="status-badge setup"><span class="status-indicator"></span> Medium</span></td>
+                            <td><span class="status-badge pending"><span class="status-indicator"></span> Pending</span></td>
+                            <td>2 days ago</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#2840</strong></td>
+                            <td>NYU Langone</td>
+                            <td>Password reset issue</td>
+                            <td><span class="status-badge setup"><span class="status-indicator"></span> Medium</span></td>
+                            <td><span class="status-badge active"><span class="status-indicator"></span> Resolved</span></td>
+                            <td>3 days ago</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding: 1.5rem; background: var(--bg-medium); border-radius: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Total Tickets</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">47</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Open</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; color: var(--accent);">12</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">In Progress</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; color: var(--info);">8</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Resolved</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; color: var(--success);">35</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="createNewTicket()">➕ Create New Ticket</button>
+                <button class="btn btn-secondary" onclick="closeModal('supportTicketsModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOnOverlay(event, modalId) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal(modalId);
+            }
+        }
+
+        // Generate Report function
+        function generateReport(event) {
+            event.preventDefault();
+            
+            const reportType = document.getElementById('reportType').value;
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+            const format = document.getElementById('reportFormat').value;
+
+            // Show preview
+            const preview = document.getElementById('reportPreview');
+            preview.style.display = 'block';
+            preview.innerHTML = `
+                <strong style="color: var(--success);">✓ Report Generated Successfully!</strong>
+                <p style="margin-top: 0.5rem; color: var(--text-secondary);">
+                    Report Type: <strong>${reportType}</strong><br>
+                    Date Range: ${startDate} to ${endDate}<br>
+                    Format: <strong>${format.toUpperCase()}</strong>
+                </p>
+                <p style="margin-top: 1rem; color: var(--info);">
+                    Your report is being generated and will be available for download shortly.
+                </p>
+            `;
+
+            // Simulate report generation
+            setTimeout(() => {
+                alert(`Report generated successfully!\n\nType: ${reportType}\nFormat: ${format}\n\nYour report would be downloaded in a production environment.`);
+                closeModal('reportModal');
+                // Reset preview after closing
+                setTimeout(() => {
+                    preview.style.display = 'none';
+                }, 500);
+            }, 1500);
+        }
+
+        // Add Beta Site function
+        function addBetaSite(event) {
+            event.preventDefault();
+            
+            // In a real app, this would send data to the server
+            alert('Beta site added successfully!\n\nThe site will appear in the beta sites table and an implementation team member will be assigned.');
+            
+            closeModal('betaSiteModal');
+            event.target.reset();
+        }
+
+        // Save Settings function
+        function saveSettings() {
+            alert('Settings saved successfully!');
+            closeModal('settingsModal');
+        }
+
+        // Add Team Member function
+        function addTeamMember(event) {
+            event.preventDefault();
+            alert('Team member added successfully!\n\nThe new team member will be onboarded and added to the team directory.');
+            closeModal('addTeamMemberModal');
+            event.target.reset();
+        }
+
+        // Open Customer Report Modal
+        function openCustomerReportModal() {
+            openModal('customerReportModal');
+            // Set default dates
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+            
+            const startDateInput = document.getElementById('customerReportStartDate');
+            const endDateInput = document.getElementById('customerReportEndDate');
+            
+            if (startDateInput) startDateInput.value = thirtyDaysAgo.toISOString().split('T')[0];
+            if (endDateInput) endDateInput.value = today.toISOString().split('T')[0];
+        }
+
+        // Generate Customer Report function
+        function generateCustomerReport(event) {
+            event.preventDefault();
+            
+            const reportType = document.getElementById('customerReportType').value;
+            const format = document.getElementById('customerReportFormat').value;
+
+            const preview = document.getElementById('customerReportPreview');
+            preview.style.display = 'block';
+            preview.innerHTML = `
+                <strong style="color: var(--success);">✓ Customer Report Generated Successfully!</strong>
+                <p style="margin-top: 0.5rem; color: var(--text-secondary);">
+                    Report Type: <strong>${reportType}</strong><br>
+                    Format: <strong>${format.toUpperCase()}</strong>
+                </p>
+                <p style="margin-top: 1rem; color: var(--info);">
+                    Your customer report is being generated and will be available for download shortly.
+                </p>
+            `;
+
+            setTimeout(() => {
+                alert(`Customer report generated successfully!\n\nType: ${reportType}\nFormat: ${format}\n\nYour report would be downloaded in a production environment.`);
+                closeModal('customerReportModal');
+                setTimeout(() => {
+                    preview.style.display = 'none';
+                }, 500);
+            }, 1500);
+        }
+
+        // Filter tickets function
+        function filterTickets(type) {
+            console.log('Filtering tickets by:', type);
+            // In production, this would filter the table rows
+            alert(`Filtering tickets by: ${type}`);
+        }
+
+        // Create new ticket function
+        function createNewTicket() {
+            alert('Create New Ticket feature\n\nThis would open a form to create a new support ticket.');
+        }
+
+        // Export Full Analytics function
+        function exportFullAnalytics() {
+            alert('Exporting Full Analytics Report\n\nGenerating comprehensive analytics report with all metrics:\n\n• Customer Acquisition Cost (CAC)\n• Lifetime Value (LTV)\n• LTV:CAC Ratio\n• Net Revenue Retention (NRR)\n• Gross Margin\n• Implementation Time\n\nReport format: Excel Spreadsheet\n\nYour report would be downloaded in a production environment.');
+        }
+
+        // Show Beta Sites Details function
+        function showBetaSitesDetails() {
+            showSection('beta-sites');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Section switcher
+        function showSection(sectionName) {
+            // Update active nav tab
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Show selected section
+            const selectedSection = document.getElementById(sectionName + '-section');
+            if (selectedSection) {
+                selectedSection.style.display = 'block';
+                // Re-trigger animations
+                selectedSection.querySelectorAll('.card, .section').forEach((el, index) => {
+                    el.style.animation = 'none';
+                    setTimeout(() => {
+                        el.style.animation = '';
+                    }, 10);
+                });
+            }
+        }
+
+        // Animate progress bars on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+        });
+
+        // Add click handlers for filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Close modals with Escape key
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Update report preview when form changes
+        document.addEventListener('DOMContentLoaded', () => {
+            const reportForm = document.querySelector('#reportModal form');
+            if (reportForm) {
+                ['reportType', 'reportStartDate', 'reportEndDate', 'reportFormat'].forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.addEventListener('change', () => {
+                            const preview = document.getElementById('reportPreview');
+                            if (preview) {
+                                preview.style.display = 'none';
+                            }
+                        });
+                    }
+                });
+            }
+
+            // Set default dates for report
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+            
+            const startDateInput = document.getElementById('reportStartDate');
+            const endDateInput = document.getElementById('reportEndDate');
+            
+            if (startDateInput) startDateInput.value = thirtyDaysAgo.toISOString().split('T')[0];
+            if (endDateInput) endDateInput.value = today.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>
